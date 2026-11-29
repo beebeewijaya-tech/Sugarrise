@@ -22,6 +22,7 @@ class BudgetPage extends StatelessWidget {
           content: DropdownButton<Drink>(
             isExpanded: true,
             hint: const Text('Select drink'),
+            disabledHint: const Text('No drink yet, add it in Drinks tab'),
             value: picked,
             items: [
               for (final d in drinks)

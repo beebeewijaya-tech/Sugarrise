@@ -10,9 +10,9 @@ void main() {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => DrinkViewModel()),
-        ChangeNotifierProvider(create: (_) => LogViewModel()),
-        ChangeNotifierProvider(create: (_) => JournalViewModel()),
+        ChangeNotifierProvider(lazy: false, create: (_) => DrinkViewModel()),
+        ChangeNotifierProvider(lazy: false, create: (_) => LogViewModel()),
+        ChangeNotifierProvider(lazy: false, create: (_) => JournalViewModel()),
       ],
       child: const MyApp(),
     ),
