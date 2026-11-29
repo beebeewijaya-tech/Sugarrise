@@ -57,7 +57,7 @@ class RiskEngine {
   }
 
   static String _hm(DateTime t) =>
-      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+      '${t.day}/${t.month} ${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   // freeAt is for find when enough budget refills for this sugar
   static DateTime? freeAt(double sugarG, List<DrinkLog> logs, DateTime now) {

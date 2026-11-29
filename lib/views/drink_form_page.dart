@@ -60,7 +60,7 @@ class _DrinkFormPageState extends State<DrinkFormPage> {
           TextField(controller: volume, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Volume (ml)')),
           TextField(controller: sugar, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Sugar (g)')),
           TextField(controller: carbs, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Carbs (g)', helperText: 'Total carbohydrate from the label')),
-          TextField(controller: gi, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Glycemic Index (GI)', helperText: '0-100, how fast sugar goes to blood. Isotonic ~85, milk coffee ~50')),
+          TextField(controller: gi, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Glycemic Index (GI)', helperText: '0-100, how fast sugar goes to blood. Isotonic ~85, milk coffee ~50', helperMaxLines: 2)),
           const SizedBox(height: 16),
           FilledButton(onPressed: save, child: const Text('Save')),
         ],
