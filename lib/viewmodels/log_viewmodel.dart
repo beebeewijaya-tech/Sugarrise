@@ -21,6 +21,10 @@ class LogViewModel extends ChangeNotifier {
 
   double get remaining => RiskEngine.remaining(logs, DateTime.now());
 
+  // advise is for get banner message
+  List<Advice> advise(GlucoseReading? last) =>
+      RiskEngine.advise(logs, last, DateTime.now());
+
   // check is for get verdict of the drink
   RiskResult check(Drink d, GlucoseReading? last) =>
       RiskEngine.check(d, logs, last, DateTime.now());

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/drink.dart';
 import '../models/risk_engine.dart';
 import '../viewmodels/drink_viewmodel.dart';
+import '../viewmodels/journal_viewmodel.dart';
 import '../viewmodels/log_viewmodel.dart';
 import 'confirm_drink.dart';
 import 'fmt.dart';
@@ -54,14 +55,28 @@ class BudgetPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Sugar Budget')),
-      body: Consumer<LogViewModel>(
-        builder: (context, vm, _) => ListView(
+      body: Consumer2<LogViewModel, JournalViewModel>(
+        builder: (context, vm, journalVm, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('${vm.remaining.toStringAsFixed(0)}g left of 50g',
-                style: Theme.of(context).textTheme.headlineSmall),
+            for (final a in vm.advise(journalVm.latest))
+              Card(
+                color: a.danger
+                    ? Theme.of(context).colorScheme.errorContainer
+                    : Theme.of(context).colorScheme.tertiaryContainer,
+                child: ListTile(
+                  leading: Icon(a.danger ? Icons.error : Icons.warning),
+                  title: Text(a.title),
+                  subtitle: Text(a.text),
+                ),
+              ),
             const SizedBox(height: 8),
-            LinearProgressIndicator(value: vm.remaining / RiskEngine.dailyBudgetG),
+            Text('${vm.remaining.toStringAsFixed(0)}g left of 50g',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: vm.remaining < 0 ? Theme.of(context).colorScheme.error : null)),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+                value: (vm.remaining / RiskEngine.dailyBudgetG).clamp(0, 1)),
             const SizedBox(height: 24),
             const Text('Last 24 hours'),
             if (vm.recent.isEmpty) const ListTile(title: Text('No drink yet')),

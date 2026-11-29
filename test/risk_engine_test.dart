@@ -18,5 +18,7 @@ void main() {
     final fresh = DrinkLog(drinkName: 'a', sugarG: 40, time: now.subtract(const Duration(hours: 2)));
     expect(RiskEngine.remaining([old], now), 50);
     expect(RiskEngine.remaining([fresh], now), 10);
+    expect(RiskEngine.remaining([fresh, fresh], now), -30);
+    expect(RiskEngine.advise([fresh, fresh], null, now).first.title, 'Over limit by 30g');
   });
 }

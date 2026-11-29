@@ -12,6 +12,14 @@ class RiskResult {
   RiskResult(this.verdict, this.reason, {this.canDrinkAt});
 }
 
+class Advice {
+  final bool danger;
+  final String title;
+  final String text;
+
+  Advice(this.danger, this.title, this.text);
+}
+
 class RiskEngine {
   static const dailyBudgetG = 50.0; // Permenkes 30/2013
   static const window = Duration(hours: 24);
@@ -21,9 +29,35 @@ class RiskEngine {
       .where((l) => now.difference(l.time) < window)
       .fold(0.0, (sum, l) => sum + l.sugarG);
 
-  // remaining is for calculate sugar budget left
+  // remaining is for calculate sugar budget left, minus means over limit
   static double remaining(List<DrinkLog> logs, DateTime now) =>
-      (dailyBudgetG - usedSugar(logs, now)).clamp(0, dailyBudgetG);
+      dailyBudgetG - usedSugar(logs, now);
+
+  // advise is for get banner message from budget and glucose
+  static List<Advice> advise(List<DrinkLog> logs, GlucoseReading? last, DateTime now) {
+    final left = remaining(logs, now);
+    final list = <Advice>[];
+    if (left < 0) {
+      list.add(Advice(true, 'Over limit by ${(-left).toStringAsFixed(0)}g',
+          'Stop sweet drinks, drink water. Budget back to 0 at ${_hm(freeAt(0, logs, now)!)}'));
+    } else if (left < 10) {
+      list.add(Advice(false, 'Almost out, ${left.toStringAsFixed(0)}g left',
+          'Choose water or sugar free drink for now'));
+    }
+    if (last != null && now.difference(last.time).inHours < 4) {
+      if (last.mgdl > 180) {
+        list.add(Advice(true, 'Blood sugar high (${last.mgdl} mg/dL)',
+            'Avoid sugar, drink water, check again in 2 hours'));
+      } else if (last.mgdl < 70) {
+        list.add(Advice(true, 'Blood sugar low (${last.mgdl} mg/dL)',
+            'Take 15g fast sugar now, check again in 15 minutes'));
+      }
+    }
+    return list;
+  }
+
+  static String _hm(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   // freeAt is for find when enough budget refills for this sugar
   static DateTime? freeAt(double sugarG, List<DrinkLog> logs, DateTime now) {
@@ -60,8 +94,11 @@ class RiskEngine {
     }
     final at = freeAt(drink.sugarG, logs, now)!;
     if (at.isAfter(now)) {
+      final left = remaining(logs, now);
       return RiskResult(Verdict.tunda,
-          'only ${remaining(logs, now).toStringAsFixed(0)}g budget left',
+          left < 0
+              ? 'already over limit by ${(-left).toStringAsFixed(0)}g'
+              : 'only ${left.toStringAsFixed(0)}g budget left',
           canDrinkAt: at);
     }
     if (high) {
