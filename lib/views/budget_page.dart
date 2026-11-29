@@ -1,12 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/drink.dart';
 import '../models/risk_engine.dart';
+import '../viewmodels/drink_viewmodel.dart';
 import '../viewmodels/log_viewmodel.dart';
 import 'fmt.dart';
 
 class BudgetPage extends StatelessWidget {
   const BudgetPage({super.key});
+
+  // showAdd is for pick a drink from the list and log it
+  void showAdd(BuildContext context) {
+    final drinks = context.read<DrinkViewModel>().drinks;
+    Drink? picked;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setState) => AlertDialog(
+          title: const Text('What did you drink?'),
+          content: DropdownButton<Drink>(
+            isExpanded: true,
+            hint: const Text('Select drink'),
+            value: picked,
+            items: [
+              for (final d in drinks)
+                DropdownMenuItem(value: d, child: Text('${d.name} (${d.sugarG}g)')),
+            ],
+            onChanged: (d) => setState(() => picked = d),
+          ),
+          actions: [
+            TextButton(
+              onPressed: picked == null
+                  ? null
+                  : () {
+                      context.read<LogViewModel>().add(picked!);
+                      Navigator.pop(dialogContext);
+                    },
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +71,10 @@ class BudgetPage extends StatelessWidget {
               ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => showAdd(context),
+        child: const Icon(Icons.add),
       ),
     );
   }
