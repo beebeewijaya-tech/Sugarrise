@@ -1,27 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../models/drink.dart';
+import '../viewmodels/journal_viewmodel.dart';
+import '../viewmodels/log_viewmodel.dart';
+import 'fmt.dart';
 
 class VerdictPage extends StatelessWidget {
-  const VerdictPage({super.key});
+  final Drink drink;
+
+  const VerdictPage({super.key, required this.drink});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pocari Sweat 500ml')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('TUNDA', style: Theme.of(context).textTheme.displaySmall),
-          const SizedBox(height: 8),
-          const Text('only 16g budget left'),
-          const Text('Can drink at 08:10'),
-          const SizedBox(height: 16),
-          const Text('Sugar: 32g · GL: 28'),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('I drank this'),
-          ),
-        ],
+      appBar: AppBar(title: Text(drink.name)),
+      body: Consumer2<LogViewModel, JournalViewModel>(
+        builder: (context, logVm, journalVm, _) {
+          final r = logVm.check(drink, journalVm.latest);
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(r.verdict.name.toUpperCase(),
+                  style: Theme.of(context).textTheme.displaySmall),
+              const SizedBox(height: 8),
+              Text(r.reason),
+              if (r.canDrinkAt != null) Text('Can drink at ${fmt(r.canDrinkAt!)}'),
+              const SizedBox(height: 16),
+              Text('Sugar: ${drink.sugarG}g · GL: ${drink.glycemicLoad.toStringAsFixed(0)}'),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () {
+                  logVm.add(drink);
+                  Navigator.pop(context);
+                },
+                child: const Text('I drank this'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

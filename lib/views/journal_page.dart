@@ -1,18 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../models/glucose_reading.dart';
+import '../viewmodels/journal_viewmodel.dart';
+import 'fmt.dart';
 
 class JournalPage extends StatelessWidget {
   const JournalPage({super.key});
 
   // showForm is for open add / edit reading dialog
-  void showForm(BuildContext context) {
+  void showForm(BuildContext context, [GlucoseReading? r]) {
+    final vm = context.read<JournalViewModel>();
+    final input = TextEditingController(text: (r ?? vm.latest)?.mgdl.toString());
     showDialog(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Glucose (mg/dL)'),
-        content: const TextField(keyboardType: TextInputType.number),
+        content: TextField(controller: input, keyboardType: TextInputType.number, autofocus: true),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () {
+              final v = int.tryParse(input.text);
+              if (v == null || !GlucoseReading.isValid(v)) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Value must be 20 - 600')));
+                return;
+              }
+              r == null ? vm.add(v) : vm.update(r, v);
+              Navigator.pop(dialogContext);
+            },
             child: const Text('Save'),
           ),
         ],
@@ -22,26 +38,24 @@ class JournalPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final readings = [
-      {'mgdl': 142, 'time': '29/11 07:00'},
-      {'mgdl': 168, 'time': '28/11 19:30'},
-    ];
-
     return Scaffold(
       appBar: AppBar(title: const Text('Glucose Journal')),
-      body: ListView(
-        children: [
-          for (final r in readings)
-            ListTile(
-              title: Text('${r['mgdl']} mg/dL'),
-              subtitle: Text('${r['time']}'),
-              onTap: () => showForm(context),
-              trailing: IconButton(
-                icon: const Icon(Icons.delete),
-                onPressed: () {},
+      body: Consumer<JournalViewModel>(
+        builder: (context, vm, _) => ListView(
+          children: [
+            if (vm.readings.isEmpty) const ListTile(title: Text('No reading yet')),
+            for (final r in vm.readings)
+              ListTile(
+                title: Text('${r.mgdl} mg/dL'),
+                subtitle: Text(fmt(r.time)),
+                onTap: () => showForm(context, r),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete),
+                  onPressed: () => vm.delete(r.id!),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => showForm(context),
