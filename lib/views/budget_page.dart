@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/drink.dart';
+import '../models/drink_log.dart';
 import '../models/risk_engine.dart';
 import '../viewmodels/drink_viewmodel.dart';
 import '../viewmodels/journal_viewmodel.dart';
@@ -12,15 +13,15 @@ import 'fmt.dart';
 class BudgetPage extends StatelessWidget {
   const BudgetPage({super.key});
 
-  // showAdd is for pick a drink from the list and log it
-  void showAdd(BuildContext context) {
+  // showAdd is for pick a drink from the list, add new log or change old log
+  void showAdd(BuildContext context, [DrinkLog? log]) {
     final drinks = context.read<DrinkViewModel>().drinks;
-    Drink? picked;
+    Drink? picked = drinks.where((d) => d.name == log?.drinkName).firstOrNull;
     showDialog(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setState) => AlertDialog(
-          title: const Text('What did you drink?'),
+          title: Text(log == null ? 'What did you drink?' : 'Change drink'),
           content: DropdownButton<Drink>(
             isExpanded: true,
             hint: const Text('Select drink'),
@@ -39,7 +40,9 @@ class BudgetPage extends StatelessWidget {
                   : () async {
                       final d = picked!;
                       Navigator.pop(dialogContext);
-                      if (await confirmDrink(context, d) && context.mounted) {
+                      if (log != null) {
+                        context.read<LogViewModel>().update(log, d);
+                      } else if (await confirmDrink(context, d) && context.mounted) {
                         context.read<LogViewModel>().add(d);
                       }
                     },
@@ -84,6 +87,7 @@ class BudgetPage extends StatelessWidget {
               ListTile(
                 title: Text(l.drinkName),
                 subtitle: Text('${l.sugarG}g · ${fmt(l.time)}'),
+                onTap: () => showAdd(context, l),
                 trailing: IconButton(
                   icon: const Icon(Icons.delete),
                   onPressed: () => vm.delete(l.id!),

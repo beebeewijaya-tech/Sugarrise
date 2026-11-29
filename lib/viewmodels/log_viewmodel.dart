@@ -39,6 +39,11 @@ class LogViewModel extends ChangeNotifier {
     await load();
   }
 
+  Future<void> update(DrinkLog l, Drink d) async {
+    await _repo.update(DrinkLog(id: l.id, drinkName: d.name, sugarG: d.sugarG, time: l.time));
+    await load();
+  }
+
   Future<void> delete(int id) async {
     await _repo.delete(id);
     await load();

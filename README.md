@@ -31,7 +31,7 @@ The flow is always one way: **View → ViewModel → Repository → SQLite**, an
 ### ViewModel (`lib/viewmodels`)
 
 - `DrinkViewModel` holds the drink list and add / update / delete drinks.
-- `LogViewModel` holds what the user drank, the remaining budget, the verdict and the advice.
+- `LogViewModel` holds what the user drank (add / change / delete), the remaining budget, the verdict and the advice.
 - `JournalViewModel` holds the glucose readings and the latest one.
 
 All three are registered in `main.dart` with `MultiProvider`.
@@ -44,7 +44,7 @@ All three are registered in `main.dart` with `MultiProvider`.
 - **Verdict page** shows the verdict and the reason, and logs the drink. Uses `LogViewModel` and `JournalViewModel`.
 - **Journal page** adds, edits and deletes glucose readings (20 to 600 mg/dL). Uses `JournalViewModel`.
 
-Every page listens with `Consumer`, so it rebuilds by itself when the ViewModel calls `notifyListeners()`.
+Every page that shows data listens with `Consumer`, so it rebuilds by itself when the ViewModel calls `notifyListeners()`.
 
 ## How to run
 
