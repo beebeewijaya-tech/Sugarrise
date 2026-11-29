@@ -5,6 +5,7 @@ import '../models/drink.dart';
 import '../models/risk_engine.dart';
 import '../viewmodels/drink_viewmodel.dart';
 import '../viewmodels/log_viewmodel.dart';
+import 'confirm_drink.dart';
 import 'fmt.dart';
 
 class BudgetPage extends StatelessWidget {
@@ -34,9 +35,12 @@ class BudgetPage extends StatelessWidget {
             TextButton(
               onPressed: picked == null
                   ? null
-                  : () {
-                      context.read<LogViewModel>().add(picked!);
+                  : () async {
+                      final d = picked!;
                       Navigator.pop(dialogContext);
+                      if (await confirmDrink(context, d) && context.mounted) {
+                        context.read<LogViewModel>().add(d);
+                      }
                     },
               child: const Text('Save'),
             ),

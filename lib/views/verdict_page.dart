@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/drink.dart';
 import '../viewmodels/journal_viewmodel.dart';
 import '../viewmodels/log_viewmodel.dart';
+import 'confirm_drink.dart';
 import 'fmt.dart';
 
 class VerdictPage extends StatelessWidget {
@@ -30,9 +31,10 @@ class VerdictPage extends StatelessWidget {
               Text('Sugar: ${drink.sugarG}g · Glycemic Load: ${drink.glycemicLoad.toStringAsFixed(0)} (GI ${drink.gi})'),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: () {
+                onPressed: () async {
+                  if (!await confirmDrink(context, drink)) return;
                   logVm.add(drink);
-                  Navigator.pop(context);
+                  if (context.mounted) Navigator.pop(context);
                 },
                 child: const Text('I drank this'),
               ),
