@@ -48,16 +48,22 @@ Every page listens with `Consumer`, so it rebuilds by itself when the ViewModel 
 
 ## How to run
 
-You need the Flutter SDK, plus an emulator, a simulator or a phone.
+Make sure Flutter is installed first (check with `flutter doctor`).
 
-```bash
-git clone <this repo>
-cd sugarise
-flutter pub get
-flutter run
-```
+**Terminal**
 
-Run the tests with `flutter test`.
+1. Open terminal in the project folder
+2. Run `flutter pub get`
+3. Run `flutter run`, then pick the device
+
+**VS Code**
+
+1. Install the Flutter extension
+2. Open the project folder
+3. Pick the device at the bottom right
+4. Press `F5` (or Run > Start Debugging)
+
+For the unit test, run `flutter test`.
 
 The app comes with 4 sample drinks. Their sugar and carb values are estimates, so check them against the real label. The advice text is general guidance, not medical advice.
 
