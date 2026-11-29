@@ -27,7 +27,7 @@ class VerdictPage extends StatelessWidget {
               Text(r.reason),
               if (r.canDrinkAt != null) Text('Can drink at ${fmt(r.canDrinkAt!)}'),
               const SizedBox(height: 16),
-              Text('Sugar: ${drink.sugarG}g · GL: ${drink.glycemicLoad.toStringAsFixed(0)}'),
+              Text('Sugar: ${drink.sugarG}g · Glycemic Load: ${drink.glycemicLoad.toStringAsFixed(0)} (GI ${drink.gi})'),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () {

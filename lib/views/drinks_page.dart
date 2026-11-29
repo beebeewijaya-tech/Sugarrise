@@ -18,7 +18,7 @@ class DrinksPage extends StatelessWidget {
             for (final d in vm.drinks)
               ListTile(
                 title: Text(d.name),
-                subtitle: Text('${d.sugarG}g sugar · GL ${d.glycemicLoad.toStringAsFixed(0)}'),
+                subtitle: Text('${d.sugarG}g sugar · Glycemic Load ${d.glycemicLoad.toStringAsFixed(0)}'),
                 onTap: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => VerdictPage(drink: d))),
                 trailing: IconButton(
