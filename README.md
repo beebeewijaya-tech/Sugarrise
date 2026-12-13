@@ -65,6 +65,29 @@ Make sure Flutter is installed first (check with `flutter doctor`).
 
 For the unit test, run `flutter test`.
 
+## Testing (AFL 3)
+
+### Chosen functionality: the drink verdict
+
+The core feature of Sugarise is answering "can I drink this now?". All of that logic lives in `RiskEngine` (`lib/models/risk_engine.dart`). It is pure Dart: no database, no widgets, and the current time is passed in as `now`. That makes it a good fit for unit testing, because every rule can be tested in isolation with a fixed clock and the results never depend on when the test runs.
+
+### Logic being tested
+
+In `test/risk_engine_test.dart`:
+
+- `RiskEngine.remaining`: only drinks from the last 24 hours count toward the 50g budget.
+- `RiskEngine.check`: all 4 verdicts.
+  - **Aman**: low sugar, low glycemic load.
+  - **Batasi**: glycemic load is 11 or more.
+  - **Tunda**: not enough budget left, and it tells when the user can drink.
+  - **Hindari**: the drink alone is over 50g sugar.
+
+In `test/drink_form_test.dart` (widget test):
+
+- Tapping **Save** on an empty drink form shows the "Please fill all field" message.
+
+Every test follows **Arrange → Act → Assert**, with a comment marking each step.
+
 The app comes with 4 sample drinks. Their sugar and carb values are estimates, so check them against the real label. The advice text is general guidance, not medical advice.
 
 ## Reflection
